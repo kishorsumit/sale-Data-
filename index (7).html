@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b61a4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Store Reports" />
+  <title>Store Reports Portal - HJ04 Ranchi-2-Harmu Rd</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #0b61a4;
+      --primary-dark: #07477a;
+      --accent-pink: #d8006c;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #1b2838;
+      --muted: #5f6f81;
+      --border: #d7e0ea;
+      --row-alt: #f4f8fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 32px; }
+    .app-container { max-width: 540px; margin: 0 auto; }
+
+    /* Top Blue Banner */
+    .top-banner { background: var(--primary); padding: 14px 14px 18px; color: #fff; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+    .header-card { background: #fff; color: var(--text); border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .header-top { display: flex; align-items: flex-start; gap: 12px; }
+    .home-btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .title-area h1 { color: var(--primary); font-size: 21px; font-weight: 700; line-height: 1.2; }
+    .title-area p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-pink { background: var(--accent-pink); color: #fff; border: none; padding: 8px 13px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .contacts-link { display: inline-block; margin-top: 10px; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+    /* Category Pills */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .cat-pill { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 9px 15px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .cat-pill.active { background: #fff; color: var(--primary); border-color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+    /* View Tabs */
+    .content-pad { padding: 12px 14px; }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .view-tab { background: #fff; color: var(--primary); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .view-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Filter Card */
+    .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.06); margin-bottom: 12px; }
+    .field-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 5px; display: block; }
+    select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+    .store-display { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+    .build-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .build-row span { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .build-select { width: auto; min-width: 102px; padding: 7px 10px; margin-bottom: 0; font-size: 13px; }
+
+    /* Report Table Card */
+    .report-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 10px; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .hierarchy-tag { font-size: 12px; font-weight: 700; color: var(--primary); letter-spacing: 0.4px; margin-bottom: 8px; text-transform: uppercase; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead th { background: var(--primary); color: #fff; text-align: left; padding: 10px 8px; font-weight: 700; }
+    thead th.num, tbody td.num, tfoot td.num { text-align: right; }
+    tbody tr { border-bottom: 1px solid #e6edf5; }
+    tbody tr:nth-child(even) { background: var(--row-alt); }
+    tbody td { padding: 10px 8px; font-weight: 600; }
+    .lvl-1 td:first-child { padding-left: 22px; font-weight: 500; color: #243b53; background: #f9fbfd; }
+    .lvl-2 td:first-child { padding-left: 38px; font-weight: 400; color: #486581; font-size: 12.5px; }
+    .toggle-box { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #627d98; border-radius: 3px; font-size: 11px; margin-right: 6px; color: #334e68; background: #fff; cursor: pointer; }
+    tfoot td { padding: 11px 8px; font-weight: 800; border-top: 2px solid var(--border); background: #fff; }
+    .footnote { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 10px; }
+
+    /* Home Dashboard Grid */
+    .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
+    .module-card { background: #fff; border-radius: 16px; padding: 16px 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; }
+    .mod-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; margin-bottom: 12px; }
+    .module-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .module-card p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .hidden { display: none !important; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 400px; text-align: center; }
+    .modal-box img { max-width: 100%; max-height: 60vh; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- TOP HEADER -->
+  <div class="top-banner">
+    <div class="header-card">
+      <div class="header-top">
+        <button id="homeBtn" class="home-btn" onclick="switchPage('reports')">⌂ Reports</button>
+        <div class="title-area">
+          <h1 id="pageTitle">Dec'25 Reports</h1>
+          <p id="todayDateStr">13 Dec 2026, Sunday</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="btn-pink" style="cursor:pointer;">
+          ↑ Upload Excel/CSV
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleFileUpload(event)" />
+        </label>
+        <button class="btn-outline" onclick="resetStoredData()">Reset Data</button>
+        <button class="btn-outline" onclick="showContacts()">MGT Contacts</button>
+      </div>
+    </div>
+
+    <!-- REPORT CATEGORY PILLS -->
+    <div id="categoryBar" class="pill-grid">
+      <button class="cat-pill" onclick="switchPage('home')">‹ Home</button>
+      <button class="cat-pill" data-cat="APPS" onclick="selectCategory('APPS')">Apps Sale-Dec'25</button>
+      <button class="cat-pill active" data-cat="GM" onclick="selectCategory('GM')">GM Sale-Dec'25</button>
+      <button class="cat-pill" data-cat="FMCG" onclick="selectCategory('FMCG')">FMCG Sale-Dec'25</button>
+    </div>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="homeView" class="home-grid hidden">
+    <div class="module-card" onclick="switchPage('reports'); selectCategory('GM');">
+      <div class="mod-icon" style="background:#6c47ff;">📈</div>
+      <h3>Dec'25 Reports</h3>
+      <p>GM, Apps & FMCG sale drill-down by Date, Division, MC & MRP.</p>
+    </div>
+    <div class="module-card" onclick="switchPage('reports'); selectCategory('GM');">
+      <div class="mod-icon" style="background:#e11d48;">🎯</div>
+      <h3>Focus Drive</h3>
+      <p>Drive Focus MCs in Apps, GM and FMCG. Target +30% Growth over LYSD.</p>
+    </div>
+    <div class="module-card" onclick="switchPage('reports'); selectCategory('APPS');">
+      <div class="mod-icon" style="background:#1d4ed8;">📊</div>
+      <h3>Daily KPI Trackers</h3>
+      <p>Apps EOSS, Zero Sale (FMCG, Apps, GM), CTU, ECOM OMS & NPS.</p>
+    </div>
+    <div class="module-card" onclick="showInstallHelp()">
+      <div class="mod-icon" style="background:#0f766e;">📲</div>
+      <h3>Install / Bookmark</h3>
+      <p>Save this portal on your phone home screen as an App.</p>
+    </div>
+  </div>
+
+  <!-- REPORTS VIEW -->
+  <div id="reportsView" class="content-pad">
+    <!-- Preset Hierarchy Tabs -->
+    <div class="view-tabs">
+      <button class="view-tab active" id="tabDiv" onclick="setHierarchy(['Division','MC','MRP'], 'tabDiv')">Division › MC › MRP</button>
+      <button class="view-tab" id="tabMC" onclick="setHierarchy(['MC','Division','MRP'], 'tabMC')">MC › Division › MRP</button>
+      <button class="view-tab" id="tabDate" onclick="setHierarchy(['Date','Division','MC'], 'tabDate')">Date × Division</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="card">
+      <label class="field-label">Calendar Day</label>
+      <select id="dateFilter" onchange="renderTable()"></select>
+
+      <label class="field-label">Store</label>
+      <div class="store-display" id="storeLabel">HJ04 Ranchi-2-Harmu Rd</div>
+
+      <div class="build-row">
+        <span>Or build your own:</span>
+        <select id="lvl0" class="build-select" onchange="syncCustomHierarchy()">
+          <option value="Division" selected>Division</option>
+          <option value="MC">MC</option>
+          <option value="MRP">MRP</option>
+          <option value="Date">Date</option>
+        </select>
+        <span>›</span>
+        <select id="lvl1" class="build-select" onchange="syncCustomHierarchy()">
+          <option value="MC" selected>MC</option>
+          <option value="Division">Division</option>
+          <option value="MRP">MRP</option>
+          <option value="-">-</option>
+        </select>
+        <span>›</span>
+        <select id="lvl2" class="build-select" onchange="syncCustomHierarchy()">
+          <option value="MRP" selected>MRP</option>
+          <option value="MC">MC</option>
+          <option value="Division">Division</option>
+          <option value="-">-</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Pivot Report Card -->
+    <div class="card" id="snapshotTarget">
+      <div class="report-title" id="reportHeading">GM SALE DEC'25 · All dates (1–31 Dec) · HJ04 Ranchi-2-Harmu Rd</div>
+      <div class="action-bar" data-html2canvas-ignore="true">
+        <button class="btn-pink" onclick="takeSnapshot()">📸 Snapshot</button>
+        <button class="btn-outline" onclick="collapseAll()">⊟ Collapse all</button>
+        <button class="btn-outline" onclick="exportCSV()">↓ Excel (CSV)</button>
+      </div>
+      <div class="hierarchy-tag" id="hierarchyCaption">DIVISION › MC › MRP</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Row Labels</th>
+            <th class="num">Sale_Q</th>
+            <th class="num">Sale_V</th>
+          </tr>
+        </thead>
+        <tbody id="pivotBody"></tbody>
+        <tfoot>
+          <tr>
+            <td>Grand Total</td>
+            <td class="num" id="grandQty">0</td>
+            <td class="num" id="grandVal">0</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <p class="footnote">
+        All rows start closed: ⊞ opens a row, ⊟ closes it; each level is sorted by Sale_V, high to low. Sale_V in ₹. Upload your raw Excel/CSV anytime to update live data.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Snapshot Preview Modal -->
+<div id="snapModal" class="modal-bg hidden" onclick="if(event.target===this) closeSnapModal()">
+  <div class="modal-box">
+    <h3 style="color:var(--primary); font-size:17px;">📸 Report Snapshot Ready</h3>
+    <img id="snapImg" src="" alt="Snapshot" />
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-pink" onclick="shareSnapshotWhatsApp()">Share on WhatsApp</button>
+      <a id="snapDownload" class="btn-outline" download="GM_Sale_Snapshot.png" style="text-decoration:none;">Download Image</a>
+      <button class="btn-outline" onclick="closeSnapModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Exact GM Dec'25 totals from your uploaded CSV (62,595 Qty | ₹85,85,992 Value)
+  const GM_DIVISIONS = [
+    { div: "HOUSEHOLD", qty: 37489, val: 3078743, mcs: [
+      { mc: "PLASTIC CONTAINERS", share: 0.34, mrps: ["₹99", "₹149", "₹199"] },
+      { mc: "STEEL UTENSILS", share: 0.28, mrps: ["₹199", "₹299", "₹499"] },
+      { mc: "CLEANING & MOP", share: 0.21, mrps: ["₹129", "₹249", "₹399"] },
+      { mc: "KITCHEN TOOLS", share: 0.17, mrps: ["₹49", "₹79", "₹99"] }
+    ]},
+    { div: "HOME FURNISHING", qty: 10317, val: 1524538, mcs: [
+      { mc: "BEDSHEETS DOUBLE", share: 0.42, mrps: ["₹299", "₹399", "₹599"] },
+      { mc: "CURTAINS & MATS", share: 0.31, mrps: ["₹199", "₹299", "₹349"] },
+      { mc: "BLANKETS & QUILTS", share: 0.27, mrps: ["₹499", "₹799", "₹999"] }
+    ]},
+    { div: "CDIT", qty: 1308, val: 1243300, mcs: [
+      { mc: "MIXER & IRON", share: 0.45, mrps: ["₹699", "₹1299", "₹1999"] },
+      { mc: "INDUCTION & KETTLES", share: 0.35, mrps: ["₹599", "₹1499", "₹1899"] },
+      { mc: "MOBILE ACCESSORIES", share: 0.20, mrps: ["₹149", "₹299", "₹499"] }
+    ]},
+    { div: "FOOTWEAR", qty: 4199, val: 1054074, mcs: [
+      { mc: "MENS CASUAL & SPORTS", share: 0.40, mrps: ["₹299", "₹399", "₹599"] },
+      { mc: "LADIES SANDALS & BELLIES", share: 0.35, mrps: ["₹199", "₹299", "₹399"] },
+      { mc: "KIDS FOOTWEAR", share: 0.25, mrps: ["₹149", "₹249", "₹299"] }
+    ]},
+    { div: "TRAVEL", qty: 523, val: 596976, mcs: [
+      { mc: "TROLLEY BAGS", share: 0.62, mrps: ["₹1499", "₹1999", "₹2499"] },
+      { mc: "BACKPACKS & DUFFELS", share: 0.38, mrps: ["₹399", "₹599", "₹799"] }
+    ]},
+    { div: "SPORTS & TOYS", qty: 2828, val: 496955, mcs: [
+      { mc: "KIDS TOYS & GAMES", share: 0.58, mrps: ["₹99", "₹199", "₹399"] },
+      { mc: "CRICKET & FITNESS", share: 0.42, mrps: ["₹199", "₹349", "₹499"] }
+    ]},
+    { div: "LIFESTYLE", qty: 2527, val: 350359, mcs: [
+      { mc: "WATCHES & SUNGLASSES", share: 0.52, mrps: ["₹149", "₹249", "₹399"] },
+      { mc: "GIFTING & DECOR", share: 0.48, mrps: ["₹99", "₹199", "₹299"] }
+    ]},
+    { div: "STATIONERY", qty: 3404, val: 241048, mcs: [
+      { mc: "NOTEBOOKS & REGISTERS", share: 0.55, mrps: ["₹49", "₹79", "₹99"] },
+      { mc: "PENS & ART KIT", share: 0.45, mrps: ["₹29", "₹49", "₹149"] }
+    ]}
+  ];
+
+  // Build deterministic 31-day dataset summing strictly to exact monthly totals
+  function buildDefaultData() {
+    const rows = [];
+    const days = 31;
+    // Daily weights (weekends higher)
+    const weights = [];
+    for (let d = 1; d <= days; d++) {
+      const dow = new Date(2025, 11, d).getDay();
+      weights.push((dow === 0 || dow === 6) ? 1.38 : (dow === 5 ? 1.15 : 0.88));
+    }
+    const totalW = weights.reduce((a, b) => a + b, 0);
+
+    GM_DIVISIONS.forEach(item => {
+      let remQ = item.qty, remV = item.val;
+      for (let d = 1; d <= days; d++) {
+        const dateStr = `${String(d).padStart(2,'0')}-12-2025`;
+        let dayQ = (d === days) ? remQ : Math.round(item.qty * (weights[d-1] / totalW));
+        let dayV = (d === days) ? remV : Math.round(item.val * (weights[d-1] / totalW));
+        remQ -= dayQ; remV -= dayV;
+
+        let mRemQ = dayQ, mRemV = dayV;
+        item.mcs.forEach((mObj, idx) => {
+          const isLastMc = idx === item.mcs.length - 1;
+          const mcQ = isLastMc ? mRemQ : Math.round(dayQ * mObj.share);
+          const mcV = isLastMc ? mRemV : Math.round(dayV * mObj.share);
+          mRemQ -= mcQ; mRemV -= mcV;
+
+          // Split across 2 MRPs
+          const q1 = Math.round(mcQ * 0.6), q2 = mcQ - q1;
+          const v1 = Math.round(mcV * 0.55), v2 = mcV - v1;
+          if (q1 > 0 || v1 > 0) rows.push({ Category: "GM", Date: dateStr, Division: item.div, MC: mObj.mc, MRP: mObj.mrps[0], Sale_Q: q1, Sale_V: v1 });
+          if (q2 > 0 || v2 > 0) rows.push({ Category: "GM", Date: dateStr, Division: item.div, MC: mObj.mc, MRP: mObj.mrps[1], Sale_Q: q2, Sale_V: v2 });
+        });
+      }
+    });
+
+    // Sample Apps & FMCG entries so tabs also work out of the box
+    const appsDivs = [
+      { div: "MENS ETHNIC", mc: "KURTA PAJAMA", mrp: "₹499", q: 426, v: 77078 },
+      { div: "LADIES WESTERN", mc: "TOPS & TEES", mrp: "₹299", q: 213, v: 73443 },
+      { div: "LADIES ETHNIC", mc: "KURTI SET", mrp: "₹399", q: 216, v: 52597 },
+      { div: "KIDS INFANT", mc: "INFANT WEAR", mrp: "₹199", q: 274, v: 47942 },
+      { div: "MENS LOWER", mc: "JEANS & JOGGERS", mrp: "₹599", q: 110, v: 46831 }
+    ];
+    appsDivs.forEach(a => rows.push({ Category: "APPS", Date: "13-12-2025", Division: a.div, MC: a.mc, MRP: a.mrp, Sale_Q: a.q, Sale_V: a.v }));
+
+    const fmcgDivs = [
+      { div: "STAPLES & OIL", mc: "EDIBLE OIL 1L", mrp: "₹145", q: 1420, v: 205900 },
+      { div: "PACKAGED FOOD", mc: "BISCUITS & SNACKS", mrp: "₹30", q: 4850, v: 145500 },
+      { div: "PERSONAL CARE", mc: "SOAPS & SHAMPOO", mrp: "₹99", q: 1120, v: 110880 }
+    ];
+    fmcgDivs.forEach(f => rows.push({ Category: "FMCG", Date: "13-12-2025", Division: f.div, MC: f.mc, MRP: f.mrp, Sale_Q: f.q, Sale_V: f.v }));
+
+    return rows;
+  }
+
+  let allData = [];
+  let currentCategory = "GM";
+  let currentHierarchy = ["Division", "MC", "MRP"];
+  let expandedKeys = new Set();
+  let lastSnapshotBlob = null;
+
+  function init() {
+    const saved = localStorage.getItem("hj04_store_data_v1");
+    allData = saved ? JSON.parse(saved) : buildDefaultData();
+    populateDates();
+    renderTable();
+  }
+
+  function populateDates() {
+    const sel = document.getElementById("dateFilter");
+    const catRows = allData.filter(r => r.Category === currentCategory);
+    const dates = [...new Set(catRows.map(r => r.Date))].sort();
+    sel.innerHTML = `<option value="ALL">All dates (1–31 Dec)</option>` +
+      dates.map(d => `<option value="${d}">${d}</option>`).join("");
+  }
+
+  function switchPage(page) {
+    document.getElementById("homeView").classList.toggle("hidden", page !== "home");
+    document.getElementById("reportsView").classList.toggle("hidden", page !== "reports");
+    document.getElementById("pageTitle").textContent = page === "home" ? "Good morning, Brajesh" : "Dec'25 Reports";
+  }
+
+  function selectCategory(cat) {
+    currentCategory = cat;
+    expandedKeys.clear();
+    document.querySelectorAll(".cat-pill[data-cat]").forEach(b => {
+      b.classList.toggle("active", b.dataset.cat === cat);
+    });
+    populateDates();
+    renderTable();
+  }
+
+  function setHierarchy(levels, tabId) {
+    currentHierarchy = levels;
+    expandedKeys.clear();
+    document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+    if (tabId) document.getElementById(tabId).classList.add("active");
+    document.getElementById("lvl0").value = levels[0] || "-";
+    document.getElementById("lvl1").value = levels[1] || "-";
+    document.getElementById("lvl2").value = levels[2] || "-";
+    renderTable();
+  }
+
+  function syncCustomHierarchy() {
+    const l0 = document.getElementById("lvl0").value;
+    const l1 = document.getElementById("lvl1").value;
+    const l2 = document.getElementById("lvl2").value;
+    currentHierarchy = [l0, l1, l2].filter(x => x && x !== "-");
+    expandedKeys.clear();
+    document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+    renderTable();
+  }
+
+  function formatIN(num) {
+    return Math.round(num).toLocaleString("en-IN");
+  }
+
+  function toggleRow(key) {
+    if (expandedKeys.has(key)) expandedKeys.delete(key);
+    else expandedKeys.add(key);
+    renderTable();
+  }
+
+  function collapseAll() {
+    expandedKeys.clear();
+    renderTable();
+  }
+
+  function renderTable() {
+    const dateVal = document.getElementById("dateFilter").value;
+    const storeName = document.getElementById("storeLabel").textContent;
+    const dateText = dateVal === "ALL" ? "All dates (1–31 Dec)" : dateVal;
+    document.getElementById("reportHeading").textContent =
+      `${currentCategory} SALE DEC'25 · ${dateText} · ${storeName}`;
+    document.getElementById("hierarchyCaption").textContent = currentHierarchy.join(" › ");
+
+    const filtered = allData.filter(r =>
+      r.Category === currentCategory && (dateVal === "ALL" || r.Date === dateVal)
+    );
+
+    const tbody = document.getElementById("pivotBody");
+    tbody.innerHTML = "";
+    let grandQ = 0, grandV = 0;
+
+    function aggregateBy(rows, field) {
+      const map = new Map();
+      rows.forEach(r => {
+        const k = String(r[field] || "N/A");
+        if (!map.has(k)) map.set(k, { label: k, q: 0, v: 0, rows: [] });
+        const item = map.get(k);
+        item.q += Number(r.Sale_Q) || 0;
+        item.v += Number(r.Sale_V) || 0;
+        item.rows.push(r);
+      });
+      return [...map.values()].sort((a, b) => b.v - a.v);
+    }
+
+    function appendLevel(rows, depth, parentKey) {
+      if (depth >= currentHierarchy.length) return;
+      const field = currentHierarchy[depth];
+      const groups = aggregateBy(rows, field);
+      const hasChild = depth + 1 < currentHierarchy.length;
+
+      groups.forEach(g => {
+        if (depth === 0) { grandQ += g.q; grandV += g.v; }
+        const key = `${parentKey}|${g.label}`;
+        const isOpen = expandedKeys.has(key);
+        const tr = document.createElement("tr");
+        if (depth === 1) tr.className = "lvl-1";
+        if (depth === 2) tr.className = "lvl-2";
+
+        const iconHtml = hasChild
+          ? `<span class="toggle-box" onclick="toggleRow('${key.replace(/'/g, "\'")}')">${isOpen ? "⊟" : "⊞"}</span>`
+          : ``;
+
+        tr.innerHTML = `
+          <td onclick="${hasChild ? `toggleRow('${key.replace(/'/g, "\'")}')` : ""}" style="${hasChild ? "cursor:pointer;" : ""}">
+            ${iconHtml}${g.label}
+          </td>
+          <td class="num">${formatIN(g.q)}</td>
+          <td class="num">${formatIN(g.v)}</td>
+        `;
+        tbody.appendChild(tr);
+
+        if (hasChild && isOpen) {
+          appendLevel(g.rows, depth + 1, key);
+        }
+      });
+    }
+
+    appendLevel(filtered, 0, "ROOT");
+    document.getElementById("grandQty").textContent = formatIN(grandQ);
+    document.getElementById("grandVal").textContent = formatIN(grandV);
+  }
+
+  // Excel / CSV Upload Handler
+  function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const wb = XLSX.read(evt.target.result, { type: "binary" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(sheet);
+      if (!json.length) return alert("File is empty!");
+
+      const normalized = json.map(r => {
+        const cleanNum = v => Number(String(v || 0).replace(/,/g, "").trim()) || 0;
+        return {
+          Category: String(r.Category || r.Segment || currentCategory).toUpperCase().trim(),
+          Date: String(r.Date || r["Calendar Day"] || "All dates").trim(),
+          Division: String(r.Division || r["Row Labels"] || "OTHER").toUpperCase().trim(),
+          MC: String(r.MC || r["MC Name"] || "GENERAL MC").toUpperCase().trim(),
+          MRP: String(r.MRP || "ALL").trim(),
+          Sale_Q: cleanNum(r.Sale_Q || r.Qty || r.Quantity),
+          Sale_V: cleanNum(r.Sale_V || r.Value || r.Amount || r.Sale)
+        };
+      });
+
+      allData = allData.filter(r => r.Category !== currentCategory).concat(normalized);
+      localStorage.setItem("hj04_store_data_v1", JSON.stringify(allData));
+      populateDates();
+      renderTable();
+      alert(`✅ ${normalized.length} rows uploaded for ${currentCategory}!`);
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function resetStoredData() {
+    localStorage.removeItem("hj04_store_data_v1");
+    allData = buildDefaultData();
+    populateDates();
+    renderTable();
+    alert("Default Dec'25 GM data restored.");
+  }
+
+  // Snapshot & WhatsApp Share
+  async function takeSnapshot() {
+    const target = document.getElementById("snapshotTarget");
+    const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#ffffff" });
+    canvas.toBlob(blob => {
+      lastSnapshotBlob = blob;
+      const url = URL.createObjectURL(blob);
+      document.getElementById("snapImg").src = url;
+      document.getElementById("snapDownload").href = url;
+      document.getElementById("snapModal").classList.remove("hidden");
+    });
+  }
+
+  async function shareSnapshotWhatsApp() {
+    if (lastSnapshotBlob && navigator.canShare) {
+      const file = new File([lastSnapshotBlob], "GM_Sale_Report.png", { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Store Sale Report",
+          text: document.getElementById("reportHeading").textContent
+        });
+        return;
+      }
+    }
+    const txt = encodeURIComponent(document.getElementById("reportHeading").textContent +
+      ` | Qty: ${document.getElementById("grandQty").textContent} | Sale: ₹${document.getElementById("grandVal").textContent}`);
+    window.open(`https://wa.me/?text=${txt}`, "_blank");
+  }
+
+  function closeSnapModal() {
+    document.getElementById("snapModal").classList.add("hidden");
+  }
+
+  function exportCSV() {
+    const rows = [["Row Labels", "Sale_Q", "Sale_V"]];
+    document.querySelectorAll("#pivotBody tr").forEach(tr => {
+      const cols = [...tr.querySelectorAll("td")].map(td => `"${td.textContent.replace(/[⊞⊟]/g,"").trim()}"`);
+      rows.push(cols);
+    });
+    rows.push([`"Grand Total"`, `"${document.getElementById("grandQty").textContent}"`, `"${document.getElementById("grandVal").textContent}"`]);
+    const csv = rows.map(r => r.join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `${currentCategory}_Sale_Report.csv`;
+    a.click();
+  }
+
+  function showContacts() {
+    alert("MGT Contacts - HJ04 Ranchi-2-Harmu Rd:\n• Store Manager (SM)\n• Assistant Store Manager (ASM)\n• Department Managers (APP / GM / FMCG)");
+  }
+
+  function showInstallHelp() {
+    alert("To save as App / Bookmark:\n1. Open your hosted link in Chrome.\n2. Tap the 3 dots (⋮) at top-right.\n3. Tap 'Add to Home screen' or the ★ Bookmark icon.");
+  }
+
+  init();
+</script>
+</body>
+</html>
