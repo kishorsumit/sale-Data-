@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HJ04 · RANCHI-2-HARMU RD · Store Sale Book</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f7; --card: #ffffff; --ink: #132238; --muted: #5a6b82;
+      --blue: #0b5a9a; --blue-2: #1273be; --line: #d6e0ec; --soft: #f5f8fc;
+      --snap: #c2185b; --ok: #137333; --peak: #e7f6ec; --err: #b3261e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+    .hero { background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #fff; padding: 9px 12px 11px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+    .hero-top { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+    .preset-row { max-width: 980px; margin: 0 auto 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .preset-btn { background: #fff; color: var(--blue); border: none; border-radius: 7px; padding: 5px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .preset-btn.active { background: #083d6b; color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.45); }
+    .store-pill { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+    .hero h1 { margin: 2px 0 0; font-size: 17px; display: inline; margin-left: 6px; }
+    .upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .up-btn { background: #fff; color: var(--blue); border: none; border-radius: 9px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .up-btn.alt { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+    .live-banner { max-width: 980px; margin: 10px auto 0; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); border-radius: 10px; padding: 7px 12px; font-size: 12px; }
+    .live-banner.err { background: #fdecea; color: var(--err); border-color: #f5c2c7; font-weight: 700; }
+    .wrap { max-width: 980px; margin: 8px auto; padding: 0 8px 28px; }
+    .seg-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .seg-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 9px; padding: 6px 8px; text-align: left; cursor: pointer; }
+    .seg-card.active { border-color: var(--blue); background: #f2f8ff; }
+    .seg-card .title { font-size: 12px; font-weight: 800; }
+    .seg-card .amt { font-size: 12px; font-weight: 800; color: var(--blue); margin-top: 1px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; margin-top: 8px; box-shadow: 0 1px 4px rgba(19,34,56,0.04); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    select, input[type="text"] { width: 100%; padding: 6px 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; color: var(--ink); }
+    .store-line { font-size: 13px; font-weight: 700; color: var(--ink); margin: 6px 0 6px; }
+    .builder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+    .builder-lbl { font-size: 12px; color: var(--muted); margin-right: 2px; font-weight: 700; }
+    .slot-sel { width: auto; min-width: 82px; padding: 5px 6px; border-radius: 7px; font-weight: 700; font-size: 12px; }
+    .chev { color: var(--muted); font-weight: 800; font-size: 13px; }
+    .sheet-title { font-size: 15px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 7px; }
+    .btn-snap { background: var(--snap); color: #fff; border: none; border-radius: 7px; padding: 6px 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-lite { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .chain-sub { font-size: 11px; font-weight: 800; color: var(--blue); letter-spacing: 0.3px; margin-top: 7px; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; margin-top: 5px; border-radius: 8px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--blue); color: #fff; padding: 7px 9px; text-align: left; white-space: nowrap; font-weight: 700; }
+    td { border-bottom: 1px solid #e2e8f0; padding: 6px 9px; white-space: nowrap; }
+    td.num, th.num { text-align: right; }
+    .box-tgl { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid #334155; border-radius: 3px; font-size: 13px; font-weight: 800; margin-right: 8px; cursor: pointer; background: #fff; color: var(--ink); line-height: 1; user-select: none; }
+    tr.grand td { background: #e8eef5; font-weight: 900; border-top: 2px solid #94a3b8; }
+    .foot-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+    .note-box { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-family: inherit; font-size: 13px; background: #fffdf5; }
+    .status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    tr.peak td { background: var(--peak); color: var(--ok); font-weight: 700; }
+    .home-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+    @media (min-width: 600px) { .home-grid { grid-template-columns: repeat(3, 1fr); } }
+    .home-card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 18px 16px; text-align: left; cursor: pointer; box-shadow: 0 3px 10px rgba(19,34,56,0.06); transition: transform .12s ease, border-color .12s ease; }
+    .home-card:active { transform: scale(0.99); }
+    .home-card.ly { border-color: var(--blue); background: linear-gradient(180deg, #f2f8ff 0%, #ffffff 100%); }
+    .home-card.hourly { border-color: #0f766e; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%); }
+    .home-card .h-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: var(--ink); margin-bottom: 6px; }
+    .home-card.ly .h-badge { background: #dbeafe; color: var(--blue); }
+    .home-card.hourly .h-badge { background: #ccfbf1; color: #0f766e; }
+    .home-card .h-lbl { font-size: 19px; font-weight: 900; color: var(--ink); }
+    .home-card .h-amt { font-size: 20px; font-weight: 900; color: var(--blue); margin-top: 6px; }
+    .home-card.hourly .h-amt { color: #0f766e; }
+    .home-card.seg { border-color: #7c3aed; background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%); }
+    .home-card.seg .h-badge { background: #ede9fe; color: #6d28d9; }
+    .home-card.seg .h-amt { color: #6d28d9; }
+
+    .home-card .h-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .home-top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .home-back-pill { background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .seg-matrix-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 11px; padding: 9px 11px; margin-top: 8px; box-shadow: 0 1px 4px rgba(19,34,56,0.04); }
+    .seg-matrix-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .seg-matrix-title { font-size: 13px; font-weight: 900; color: var(--blue); }
+    .seg-matrix-table th { background: #1e3a5f; font-size: 12px; padding: 6px 8px; }
+    .seg-matrix-table td { font-size: 12px; padding: 5px 8px; }
+    .seg-matrix-table tr.seg-tot td { background: #e8eef5; font-weight: 900; border-top: 2px solid #94a3b8; }
+    .seg-subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .seg-subbtn { background: #f1f5f9; color: var(--ink); border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .seg-subbtn.active { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+    .seg-div-table th { background: #0b5a9a; font-size: 13px; padding: 7px 10px; }
+    .seg-div-table td { font-size: 13px; padding: 6px 10px; }
+    .seg-div-table tr.seg-grp td { background: #eef4fb; font-weight: 900; color: var(--ink); border-top: 1.5px solid #cbd5e1; }
+    .seg-div-table tr.div-row td:first-child { padding-left: 28px; color: #1e293b; }
+    .seg-div-table tr.grand-row td { background: #dce6f3; font-weight: 900; border-top: 2px solid #64748b; }
+    .hidden { display: none; }
+    @media print { .no-print { display: none !important; } body { background: #fff; } .hero { border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="preset-row no-print">
+      <button class="preset-btn" id="homeBtn" type="button">🏠 Home</button>
+      <button class="preset-btn active" data-preset="DIV_MC_MRP" type="button">Division › MC › MRP</button>
+      <button class="preset-btn" data-preset="STORE_DIV_MC_MRP" type="button">Store › Division › MC › MRP</button>
+      <button class="preset-btn" data-preset="DATE_STORE" type="button">Date × Store</button>
+    </div>
+    <div class="hero-top">
+      <div>
+        <span class="store-pill">HJ04 · RANCHI-2-HARMU RD</span>
+        <h1>Store Sale Book</h1>
+      </div>
+      <div class="upload-row no-print">
+        <button class="up-btn alt" type="button" id="topHomeBtn">Home</button>
+        <button class="up-btn" type="button" id="pickSaleBtn">↑ Excel / CSV</button>
+        <input type="file" id="saleFile" accept="*/*" hidden />
+        <button class="up-btn alt" type="button" id="pickHourlyBtn">↑ Hourly</button>
+        <input type="file" id="hourlyFile" accept="*/*" hidden />
+        <button class="up-btn alt" type="button" id="toggleHourlyBtn">Hourly View</button>
+      </div>
+    </div>
+    <div class="live-banner" id="saleStatus">Ready · Demo data loaded (Tap ↑ Excel / CSV to load December file)</div>
+  </header>
+
+  <main class="wrap">
+    <section id="homeView">
+      <div class="home-grid" style="margin-top:18px;">
+        <button class="home-card ly" id="openLyBtn" type="button">
+          <span class="h-badge">LAST YEAR SALE</span>
+          <div class="h-lbl">Last Year Sale Data</div>
+          <div class="h-amt" id="home-LY-amt">₹0</div>
+          <div class="h-sub" id="home-LY-sub">Tap to open Store Sale Book</div>
+        </button>
+        <button class="home-card hourly" id="openHourlyHomeBtn" type="button">
+          <span class="h-badge">HOURLY SALE</span>
+          <div class="h-lbl">Hourly Sale Data</div>
+          <div class="h-amt" id="home-H-amt">0 rows</div>
+          <div class="h-sub" id="home-H-sub">Tap to upload or view Hourly CSV</div>
+        </button>
+        <button class="home-card seg" id="openSegHomeBtn" type="button">
+          <span class="h-badge">SEGMENT × DATE</span>
+          <div class="h-lbl">Segment Summary</div>
+          <div class="h-amt" id="home-S-amt">3 Segs</div>
+          <div class="h-sub" id="home-S-sub">Month matrix or single-date view</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="saleView" class="hidden">
+      <div class="seg-cards no-print">
+        <button class="seg-card" data-seg="OVERALL" type="button"><div class="title">Overall Sale</div><div class="amt" id="amt-OVERALL">₹0</div></button>
+        <button class="seg-card" data-seg="Apps" type="button"><div class="title">Apps Sale</div><div class="amt" id="amt-Apps">₹0</div></button>
+        <button class="seg-card active" data-seg="GM" type="button"><div class="title">GM Sale</div><div class="amt" id="amt-GM">₹0</div></button>
+        <button class="seg-card" data-seg="FMCG" type="button"><div class="title">FMCG Sale</div><div class="amt" id="amt-FMCG">₹0</div></button>
+      </div>
+
+      <div class="card no-print">
+        <label for="fDate">Calendar Day</label>
+        <select id="fDate"><option value="ALL">All dates (1–31 Dec)</option></select>
+        <div class="store-line">Store<br><span style="font-weight:800;">HJ04 Ranchi-2-Harmu Rd</span></div>
+        <div class="builder-row">
+          <span class="builder-lbl">Chain:</span>
+          <select class="slot-sel" id="slot1"></select><span class="chev">›</span>
+          <select class="slot-sel" id="slot2"></select><span class="chev">›</span>
+          <select class="slot-sel" id="slot3"></select><span class="chev">›</span>
+          <select class="slot-sel" id="slot4"></select><span class="chev">›</span>
+          <select class="slot-sel" id="slot5"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:5px;margin-top:7px;">
+          <select id="fDiv"><option value="ALL">All Divisions</option></select>
+          <select id="fMC"><option value="ALL">All MCs</option></select>
+          <select id="fMCType"><option value="ALL">All MC Types</option></select>
+          <select id="fMRP"><option value="ALL">All MRPs</option></select>
+          <input type="text" id="fSearch" placeholder="Search..." />
+        </div>
+        <div id="diagBar" style="margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;font-size:12px;color:#334155;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <span id="diagText">MC Type Column: Auto-detect · Agar sab NA aaye to yahan se column chunen:</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="mcColMap" style="width:auto;min-width:165px;padding:5px 8px;font-size:12px;">
+              <option value="AUTO">AUTO (Default)</option>
+            </select>
+            <button class="btn-lite" type="button" id="inspectColsBtn" style="padding:5px 10px;font-size:12px;">Show Headers</button>
+            <button class="btn-lite" type="button" id="autoDetectMcBtn" style="padding:5px 10px;font-size:12px;">Auto-Detect MC Type</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sheet-title" id="headTitle">GM SALE DEC'25 · 1–31 Dec 2025 · HJ04 Ranchi-2-Harmu Rd</div>
+        <div class="action-bar no-print">
+          <button class="btn-snap" type="button" id="snapWaBtn">📷 Snapshot</button>
+          <button class="btn-lite" type="button" id="collapseBtn">⊟ Collapse all</button>
+          <button class="btn-lite" type="button" id="csvBtn">↓ Excel (CSV)</button>
+          <button class="btn-lite" type="button" id="printBtn">Print / PDF</button>
+          <button class="btn-lite" type="button" id="resetDemoBtn">Reset Demo</button>
+          <button class="btn-lite" type="button" id="saleHomeBtn">🏠 Home</button>
+        </div>
+        <div class="chain-sub" id="chainSub">DIVISION › MC › MRP</div>
+        <div class="table-wrap" id="tableWrap"></div>
+        <div class="foot-note">
+          All rows start closed: ⊞ opens a row, ⊟ closes it; each level is sorted by Sale_V, high to low. Sale_V in ₹. SCRPW (S·C·R·PW·W·#) applies to Apps &amp; GM only.
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong>Note</strong>
+          <button class="btn-lite" type="button" id="saveNoteBtn">Save Note</button>
+        </div>
+        <textarea class="note-box" id="noteText" placeholder="Yahan date-wise / segment-wise note likhein..."></textarea>
+        <div class="status" id="noteStatus">Auto-saved per Segment + Date</div>
+      </div>
+    </section>
+
+    <section id="segView" class="hidden">
+      <div class="card">
+        <div class="seg-subtabs no-print">
+          <button class="seg-subbtn active" id="segModeOverallBtn" type="button">Overall Sale</button>
+          <button class="seg-subbtn" id="segModeDivBtn" type="button">Segment &amp; Division Wise</button>
+        </div>
+        <div class="seg-matrix-top">
+          <div class="seg-matrix-title" id="segMatrixTitle">Segment × Date Summary</div>
+          <div class="action-bar no-print" style="margin-top:0;">
+            <select id="segViewDate" style="width:auto;padding:4px 8px;font-size:12px;font-weight:700;">
+              <option value="ALL">All Dates (Month)</option>
+            </select>
+            <select id="segMatrixMetric" style="width:auto;padding:4px 8px;font-size:12px;font-weight:700;">
+              <option value="V">Sale Value (₹)</option>
+              <option value="Q">Sale Qty</option>
+              <option value="BOTH">Value + Qty</option>
+            </select>
+            <button class="btn-snap" type="button" id="segWaBtn">📷 Snapshot</button>
+            <button class="btn-lite" type="button" id="segHomeBtn">🏠 Home</button>
+            <button class="btn-lite" type="button" id="segToSaleBtn">← LY Sale</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="segMatrixWrap"></div>
+      </div>
+    </section>
+
+    <section id="hourlyView" class="hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <strong>Hourly Sale (Day-Wise · Segment-Wise)</strong>
+          <div class="action-bar no-print">
+            <select id="hDate"><option value="ALL">All Dates</option></select>
+            <select id="hSeg">
+              <option value="ALL">All Segments</option>
+              <option value="Apps">Apps</option>
+              <option value="GM">GM</option>
+              <option value="FMCG">FMCG</option>
+            </select>
+            <button class="btn-lite" type="button" id="hourlyCsvUpBtn">↑ Upload Hourly CSV</button>
+            <input type="file" id="hourlyCsvFile" accept=".csv,.xlsx,.xls,*/*" hidden />
+            <button class="btn-snap" type="button" id="hourlyWaBtn">Snapshot</button>
+            <button class="btn-lite" type="button" id="hourlyHomeBtn">🏠 Home</button>
+            <button class="btn-lite" type="button" id="backSaleBtn">← LY Sale</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="hourlyWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SEGS = ['Apps', 'GM', 'FMCG'];
+    const SLOT_OPTS = [
+      { key: 'NONE', label: '—' },
+      { key: 'Store', label: 'Store' },
+      { key: 'Date', label: 'Date' },
+      { key: 'Division', label: 'Division' },
+      { key: 'MC', label: 'MC' },
+      { key: 'MC_Type', label: 'MC Type' },
+      { key: 'MRP', label: 'MRP' },
+      { key: 'Article', label: 'Article' }
+    ];
+    let slotChain = ['Division', 'MC', 'MRP', 'NONE', 'NONE'];
+    let segMode = 'GM', segSubMode = 'OVERALL', hourlyRows = [];
+    const openNodes = new Set();
+    let lastSummary = { title: '', kpiQ: '0', kpiV: '₹0', kpiT: '₹0', kpiA: '0%', rows: [] };
+    const DB_NAME = 'hj04_sale_book_db', STORE_NAME = 'datasets';
+    let uploadedFileMeta = null;
+    let rawHeaders = [];
+    let rawSampleRows = [];
+    let manualMcTypeCol = 'AUTO';
+
+    const SEASON_CODES = new Set(['S', 'C', 'R', 'PW', 'W']);
+    const MC_TYPE_LABELS = {
+      S: 'S · Summer',
+      C: 'C · Core',
+      R: 'R · Regular',
+      PW: 'PW · Pre-Winter',
+      W: 'W · Winter',
+      '#': '# · Hash',
+      SCRPW: 'SCRPW',
+      NA: 'NA'
+    };
+    const normMCType = (v, seg) => {
+      const raw = String(v ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+      if (!raw || raw === '-' || raw === 'NONE' || raw === 'NULL') return 'NA';
+      if (raw === '#' || raw.startsWith('#')) return '#';
+      if (raw.startsWith('SCRPW')) return 'SCRPW';
+      const token = raw.split(/[\s·\-\/]+/)[0];
+      if (['S', 'SUM', 'SUMMER'].includes(raw) || ['S', 'SUM', 'SUMMER'].includes(token)) return 'S';
+      if (['C', 'COR', 'CORE'].includes(raw) || ['C', 'COR', 'CORE'].includes(token)) return 'C';
+      if (['R', 'REG', 'REGULAR'].includes(raw) || ['R', 'REG', 'REGULAR'].includes(token)) return 'R';
+      if (['PW', 'PRE-WINTER', 'PRE WINTER', 'PREWINTER', 'PRE W', 'PRE-W'].includes(raw) || token === 'PW') return 'PW';
+      if (['W', 'WIN', 'WINTER'].includes(raw) || ['W', 'WIN', 'WINTER'].includes(token)) return 'W';
+      return raw;
+    };
+    const isSCRPWRow = r => r.Segment !== 'FMCG' && (SEASON_CODES.has(r.MC_Type) || r.MC_Type === '#');
+    const fmtMCType = v => MC_TYPE_LABELS[v] || v;
+    const fmtVal = (dim, val) => dim === 'MC_Type' ? fmtMCType(val) : (dim === 'MRP' ? '₹' + val : val);
+    const dimLabel = dim => (SLOT_OPTS.find(o => o.key === dim) || { label: dim }).label;
+
+    const normSeg = v => {
+      const s = String(v ?? '').trim().toUpperCase();
+      if (['FM', 'FMCG', 'FOOD', 'GROCERY'].includes(s)) return 'FMCG';
+      if (['APP', 'APPS', 'APPAREL'].includes(s)) return 'Apps';
+      if (['GM'].includes(s)) return 'GM';
+      return s || 'OTHER';
+    };
+    const toNum = v => {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const n = Number(String(v ?? '').replace(/[₹,\s]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    };
+    const cleanDate = v => {
+      if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+      if (typeof v === 'number' && v > 20000 && v < 60000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+      const s = String(v ?? '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+      if (m) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+      const p = Date.parse(s);
+      return !isNaN(p) ? new Date(p).toISOString().slice(0, 10) : s.slice(0, 10);
+    };
+    const cleanHour = v => {
+      if (typeof v === 'number') return String(Math.max(0, Math.min(23, Math.floor(v)))).padStart(2, '0') + ':00';
+      const m = String(v ?? '').trim().match(/^(\d{1,2})/);
+      return m ? String(Math.max(0, Math.min(23, Number(m[1])))).padStart(2, '0') + ':00' : String(v || 'NA');
+    };
+    const fmtINR = n => '₹' + Math.round(n).toLocaleString('en-IN');
+    const fmtNum = n => Math.round(n).toLocaleString('en-IN');
+    const pick = (row, keys) => {
+      const map = {};
+      Object.keys(row).forEach(k => { map[k.replace(/\s+/g, ' ').trim().toLowerCase()] = row[k]; });
+      for (const k of keys) {
+        const val = map[k.replace(/\s+/g, ' ').trim().toLowerCase()];
+        if (val !== undefined && val !== null && String(val).trim() !== '') return val;
+      }
+      return '';
+    };
+    const fillSelect = (id, vals, label) => {
+      const el = document.getElementById(id), prev = el.value;
+      const uniq = [...new Set(vals.filter(v => v !== '' && v !== null && v !== undefined))].map(String);
+      uniq.sort((a, b) => isFinite(a) && isFinite(b) ? Number(a) - Number(b) : a.localeCompare(b));
+      el.innerHTML = `<option value="ALL">${label}</option>` + uniq.map(v => `<option value="${v}">${v}</option>`).join('');
+      if (uniq.includes(prev)) el.value = prev;
+    };
+
+    function openSaleDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME); };
+        req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveUploadedRows(fileName, sheetName, saleRows, hourlyList) {
+      const payload = { fileName, sheetName, savedAt: Date.now(), rows: saleRows, rawRows: rawSampleRows, rawHeaders, manualMcTypeCol, hourlyRows: hourlyList || hourlyRows };
+      try {
+        const db = await openSaleDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(payload, 'current_sale');
+          tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
+        });
+        return true;
+      } catch (e) { try { localStorage.setItem('hj04_sale_cache_v1', JSON.stringify(payload)); return true; } catch (e2) { return false; } }
+    }
+    async function loadSavedRows() {
+      try {
+        const db = await openSaleDB();
+        const data = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get('current_sale');
+          req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error);
+        });
+        if (data && Array.isArray(data.rows) && data.rows.length) return data;
+      } catch (e) {}
+      try { const raw = localStorage.getItem('hj04_sale_cache_v1'); if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.rows) && d.rows.length) return d; } } catch (e2) {}
+      return null;
+    }
+    async function clearSavedRows() {
+      try { const db = await openSaleDB(); await new Promise((resolve, reject) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete('current_sale'); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); }); } catch (e) {}
+      try { localStorage.removeItem('hj04_sale_cache_v1'); } catch (e2) {}
+    }
+
+    const DEMO_ROWS = [
+      { Date: '2025-12-01', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'GM', Division: 'HOUSEHOLD', MC: 'UTENSILS', MC_Type: '#', Article: 'G204', MRP: 499, Sale_Q: 40, Sale_V: 19960, Target: 21000 },
+      { Date: '2025-12-01', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'GM', Division: 'HOME FURNISHING', MC: 'BEDSHEETS', MC_Type: 'C', Article: 'G301', MRP: 999, Sale_Q: 15, Sale_V: 14985, Target: 16000 },
+      { Date: '2025-12-02', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'GM', Division: 'FOOTWEAR', MC: 'SLIPPERS', MC_Type: 'S', Article: 'G410', MRP: 299, Sale_Q: 28, Sale_V: 8372, Target: 9000 },
+      { Date: '2025-12-02', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'Apps', Division: 'MENS UPPER', MC: 'MU CAS SH', MC_Type: 'S', Article: 'A101', MRP: 999, Sale_Q: 24, Sale_V: 23976, Target: 25000 },
+      { Date: '2025-12-03', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'Apps', Division: 'WOMENS UPPER', MC: 'WU KURTI', MC_Type: 'PW', Article: 'A112', MRP: 799, Sale_Q: 20, Sale_V: 15980, Target: 16000 },
+      { Date: '2025-12-03', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'Apps', Division: 'MENS LOWER', MC: 'ML JEANS', MC_Type: 'W', Article: 'A188', MRP: 1299, Sale_Q: 18, Sale_V: 23382, Target: 24000 },
+      { Date: '2025-12-04', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'Apps', Division: 'KIDS UPPER', MC: 'KU TEE', MC_Type: 'R', Article: 'A150', MRP: 399, Sale_Q: 35, Sale_V: 13965, Target: 15000 },
+      { Date: '2025-12-05', Store: 'HJ04 Ranchi-2-Harmu Rd', Segment: 'FMCG', Division: 'FOOD', MC: 'STAPLES', MC_Type: 'NA', Article: 'F309', MRP: 199, Sale_Q: 95, Sale_V: 18905, Target: 18000 }
+    ];
+    let rows = DEMO_ROWS.slice();
+    const setBanner = (msg, isErr = false) => { const el = document.getElementById('saleStatus'); el.textContent = msg; el.classList.toggle('err', isErr); };
+
+    const MC_TOKENS = new Set(['S','C','R','PW','W','#','SUMMER','CORE','REGULAR','PRE-WINTER','PRE WINTER','PREWINTER','WINTER','SUM','COR','REG','WIN']);
+    function detectBestMcTypeCol(raw) {
+      if (!Array.isArray(raw) || !raw.length) return 'AUTO';
+      const headers = Object.keys(raw[0]);
+      const sample = raw.slice(0, Math.min(raw.length, 500));
+      let bestCol = 'AUTO', bestScore = 0;
+      for (const h of headers) {
+        const hl = String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (['salevalue','value','billqty','qty','mrp','price','article','calendarday','date','store','division'].some(k => hl.includes(k))) continue;
+        let matches = 0, nonEmpty = 0;
+        for (const r of sample) {
+          const v = String(r[h] ?? '').trim().toUpperCase();
+          if (!v || v === 'NA' || v === '-') continue;
+          nonEmpty++;
+          const norm = normMCType(v, 'Apps');
+          if (SEASON_CODES.has(norm) || norm === '#' || MC_TOKENS.has(v)) matches++;
+        }
+        if (nonEmpty > 0) {
+          const ratio = matches / nonEmpty;
+          const nameBonus = (hl.includes('mctype') || hl.includes('season') || hl.includes('type')) ? 0.45 : 0;
+          const score = ratio + nameBonus;
+          if (matches >= 1 && score > bestScore) { bestScore = score; bestCol = h; }
+        }
+      }
+      return bestCol;
+    }
+
+    function parseSaleRows(raw, manualCol) {
+      return raw.map(r => {
+        const seg = normSeg(pick(r, ['Segment', 'Seg', 'Dept', 'Category']));
+        let mcRaw = '';
+        if (manualCol && manualCol !== 'AUTO' && Object.prototype.hasOwnProperty.call(r, manualCol)) {
+          mcRaw = r[manualCol];
+        } else {
+          mcRaw = pick(r, [
+            'MC Type', 'MC_Type', 'MCType', 'MC_TYPE', 'MCTYPE', 'MC TYP', 'MC_TYP',
+            'Type', 'Season', 'Season Type', 'Season_Type', 'MC Category Type', 'MC_CAT_TYPE', 'Category Type'
+          ]);
+        }
+        return {
+          Date: cleanDate(pick(r, ['Calendar Day', 'Date', 'Txn_Date', 'Sale_Date', 'Posting Date', 'Business Date'])),
+          Store: String(pick(r, ['Store', 'Store Name', 'Site', 'Plant']) || 'HJ04 Ranchi-2-Harmu Rd').trim(),
+          Segment: seg,
+          Division: String(pick(r, ['DIVISION', 'Division', 'Div', 'DIV']) || 'NA').trim(),
+          MC: String(pick(r, ['Merchandise Category', 'MC', 'Merch_Cat', 'MC Code', 'MC Desc']) || 'NA').trim(),
+          MC_Type: normMCType(mcRaw || 'NA', seg),
+          Article: String(pick(r, ['ARTICLE', 'Article', 'Art_No', 'SKU', 'Article Code']) || 'NA').trim(),
+          MRP: toNum(pick(r, ['MRP', 'Price'])),
+          Sale_Q: toNum(pick(r, ['BILL QTY', 'QTY', 'Sale_Q', 'Qty', 'Quantity'])),
+          Sale_V: toNum(pick(r, ['SALE VALUE', 'VALUE', 'Sale_V', 'Amount', 'Sales', 'Net_Sale'])),
+          Target: toNum(pick(r, ['Target', 'MC_Target', 'Budget']))
+        };
+      }).filter(r => r.Date || r.Sale_V !== 0 || r.Sale_Q !== 0);
+    }
+    function refreshColMapper() {
+      const sel = document.getElementById('mcColMap');
+      if (!sel) return;
+      const opts = ['<option value="AUTO">AUTO (Default)</option>'].concat(
+        rawHeaders.map(h => `<option value="${String(h).replace(/"/g, '&quot;')}">${h}</option>`)
+      );
+      sel.innerHTML = opts.join('');
+      if (rawHeaders.includes(manualMcTypeCol)) sel.value = manualMcTypeCol;
+      else sel.value = 'AUTO';
+    }
+
+    function readBestSheet(arrayBuffer) {
+      if (typeof XLSX === 'undefined') return { raw: [], sheetName: 'CSV-Fallback' };
+      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array', cellDates: true });
+      let best = [], bestName = wb.SheetNames[0] || '';
+      for (const name of wb.SheetNames) {
+        const arr = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '', raw: true });
+        if (arr.length > best.length) { best = arr; bestName = name; }
+      }
+      return { raw: best, sheetName: bestName };
+    }
+
+    function initSlots() {
+      for (let i = 0; i < 5; i++) {
+        const sel = document.getElementById('slot' + (i + 1));
+        sel.innerHTML = SLOT_OPTS.map(o => `<option value="${o.key}">${o.label}</option>`).join('');
+        sel.value = slotChain[i];
+        sel.addEventListener('change', () => {
+          slotChain[i] = sel.value;
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+          openNodes.clear();
+          render();
+        });
+      }
+    }
+    function syncSlots() {
+      for (let i = 0; i < 5; i++) document.getElementById('slot' + (i + 1)).value = slotChain[i];
+      const active = slotChain.filter(k => k && k !== 'NONE');
+      document.getElementById('chainSub').textContent = active.length ? active.map(d => dimLabel(d).toUpperCase()).join(' › ') : 'SUMMARY';
+    }
+
+    function renderTree(subset, chain, depth, pathKey, snapRows) {
+      const dim = chain[depth];
+      if (!dim || dim === 'NONE') return '';
+      const hasNext = depth + 1 < chain.length && chain[depth + 1] && chain[depth + 1] !== 'NONE';
+      const groups = new Map();
+      subset.forEach(r => {
+        const k = String(r[dim] ?? 'NA');
+        if (!groups.has(k)) groups.set(k, { q: 0, v: 0, t: 0, items: [] });
+        const g = groups.get(k);
+        g.q += r.Sale_Q; g.v += r.Sale_V; g.t += r.Target; g.items.push(r);
+      });
+      const sorted = [...groups.entries()].sort((a, b) => dim === 'Date' ? a[0].localeCompare(b[0]) : b[1].v - a[1].v);
+      let html = '';
+      sorted.forEach(([val, g]) => {
+        const key = `${pathKey}>${dim}:${val}`;
+        const isOpen = openNodes.has(key);
+        const pad = 12 + depth * 22;
+        if (depth === 0) snapRows.push({ name: fmtVal(dim, val), q: fmtNum(g.q), v: fmtINR(g.v) });
+        const icon = hasNext ? `<span class="box-tgl" data-node="${encodeURIComponent(key)}">${isOpen ? '⊟' : '⊞'}</span>` : '<span style="display:inline-block;width:28px;"></span>';
+        const bg = depth === 0 ? '#ffffff' : (depth === 1 ? '#f5f9ff' : '#fbfdff');
+        html += `<tr style="background:${bg}"><td style="padding-left:${pad}px">${icon}${fmtVal(dim, val)}</td><td class="num">${fmtNum(g.q)}</td><td class="num">${fmtINR(g.v)}</td></tr>`;
+        if (hasNext && isOpen) html += renderTree(g.items, chain, depth + 1, key, snapRows);
+      });
+      return html;
+    }
+
+    function noteKey() { return `hj04_note_${segMode}_${document.getElementById('fDate').value || 'ALL'}`; }
+    function loadNote() { document.getElementById('noteText').value = localStorage.getItem(noteKey()) || ''; }
+    function saveNote() { localStorage.setItem(noteKey(), document.getElementById('noteText').value); document.getElementById('noteStatus').textContent = 'Saved'; }
+
+    function render() {
+      syncSlots();
+      const norm = rows.map(r => {
+        const seg = normSeg(r.Segment);
+        return {
+          Date: cleanDate(r.Date), Store: String(r.Store || 'HJ04 Ranchi-2-Harmu Rd').trim(),
+          Segment: seg, Division: String(r.Division || 'NA').trim(),
+          MC: String(r.MC || 'NA').trim(), MC_Type: (() => {
+            const mt = normMCType(r.MC_Type || r.mc_type || 'NA', seg);
+            return (seg === 'Apps' && mt === '#') ? 'NA' : mt;
+          })(),
+          Article: String(r.Article || 'NA').trim(),
+          MRP: toNum(r.MRP), Sale_Q: toNum(r.Sale_Q), Sale_V: toNum(r.Sale_V), Target: toNum(r.Target)
+        };
+      });
+      const fDateEl = document.getElementById('fDate');
+      const prevDate = fDateEl.value;
+      fillSelect('fDate', norm.map(r => r.Date), 'All dates (1–31 Dec)');
+      const dt = fDateEl.value;
+      const dateScoped = norm.filter(r => dt === 'ALL' || r.Date === dt);
+
+      const segTotals = { OVERALL: 0, Apps: 0, GM: 0, FMCG: 0 };
+      const segQty = { OVERALL: 0, Apps: 0, GM: 0, FMCG: 0 };
+      dateScoped.forEach(r => {
+        segTotals.OVERALL += r.Sale_V; segQty.OVERALL += r.Sale_Q;
+        if (segTotals[r.Segment] !== undefined) { segTotals[r.Segment] += r.Sale_V; segQty[r.Segment] += r.Sale_Q; }
+      });
+      Object.keys(segTotals).forEach(k => {
+        document.getElementById('amt-' + k).textContent = fmtINR(segTotals[k]);
+      });
+      const hLyAmt = document.getElementById('home-LY-amt');
+      const hLySub = document.getElementById('home-LY-sub');
+      if (hLyAmt) hLyAmt.textContent = fmtINR(segTotals.OVERALL);
+      if (hLySub) hLySub.textContent = `Rows: ${fmtNum(norm.length)} · Qty: ${fmtNum(segQty.OVERALL)} · Tap to open`;
+      const hAmt = document.getElementById('home-H-amt');
+      const hSub = document.getElementById('home-H-sub');
+      if (hAmt) hAmt.textContent = `${fmtNum(hourlyRows.length)} rows`;
+      if (hSub) hSub.textContent = hourlyRows.length ? 'Hourly data ready · Tap to view / upload CSV' : 'No hourly CSV yet · Tap to upload CSV';
+
+
+      const segScoped = segMode === 'OVERALL' ? dateScoped : dateScoped.filter(r => r.Segment === segMode);
+      fillSelect('fDiv', segScoped.map(r => r.Division), 'All Divisions');
+      fillSelect('fMC', segScoped.map(r => r.MC), 'All MCs');
+      (() => {
+        const el = document.getElementById('fMCType'), prev = el.value;
+        const baseVals = [...new Set(segScoped.map(r => r.MC_Type).filter(v => v && !(segMode === 'Apps' && v === '#')))];
+        const hasSeasonal = baseVals.some(v => SEASON_CODES.has(v) || v === '#' || v === 'SCRPW');
+        const order = segMode === 'Apps' ? ['S', 'C', 'R', 'PW', 'W', 'NA'] : ['S', 'C', 'R', 'PW', 'W', '#', 'NA'];
+        const opts = [];
+        if (hasSeasonal) opts.push({ val: 'SCRPW', label: 'SCRPW (S·C·R·PW·W·#)' });
+        const sortedVals = baseVals.filter(v => v !== 'SCRPW').sort((a, b) => {
+          const ia = order.indexOf(a), ib = order.indexOf(b);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.localeCompare(b);
+        });
+        sortedVals.forEach(v => opts.push({ val: v, label: fmtMCType(v) }));
+        el.innerHTML = '<option value="ALL">All MC Types</option>' + opts.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+        el.value = opts.some(o => o.val === prev) ? prev : 'ALL';
+      })();
+      fillSelect('fMRP', segScoped.map(r => r.MRP), 'All MRPs');
+
+      const div = document.getElementById('fDiv').value, mc = document.getElementById('fMC').value;
+      const mcType = document.getElementById('fMCType').value, mrp = document.getElementById('fMRP').value;
+      const q = document.getElementById('fSearch').value.trim().toLowerCase();
+      const filtered = segScoped.filter(r =>
+        (div === 'ALL' || r.Division === div) && (mc === 'ALL' || r.MC === mc) &&
+        (mcType === 'ALL' || (mcType === 'SCRPW' ? isSCRPWRow(r) : r.MC_Type === mcType)) &&
+        (mrp === 'ALL' || String(r.MRP) === mrp) &&
+        (!q || `${r.Date} ${r.Division} ${r.MC} ${r.MC_Type} ${r.Article} ${r.MRP}`.toLowerCase().includes(q))
+      );
+
+      const totQ = filtered.reduce((a, b) => a + b.Sale_Q, 0), totV = filtered.reduce((a, b) => a + b.Sale_V, 0), totT = filtered.reduce((a, b) => a + b.Target, 0);
+      const title = `${segMode.toUpperCase()} SALE · ${dt === 'ALL' ? 'All dates' : dt} · HJ04 Ranchi-2-Harmu Rd`;
+      document.getElementById('headTitle').textContent = title;
+
+      const wrap = document.getElementById('tableWrap');
+      if (!filtered.length) { wrap.innerHTML = '<div class="status" style="padding:12px;">No matching records.</div>'; loadNote(); return; }
+
+      const activeChain = slotChain.filter(k => k && k !== 'NONE');
+      const snapRows = [];
+      const bodyHtml = activeChain.length
+        ? renderTree(filtered, activeChain, 0, 'ROOT', snapRows)
+        : `<tr><td>Total</td><td class="num">${fmtNum(totQ)}</td><td class="num">${fmtINR(totV)}</td></tr>`;
+
+      wrap.innerHTML = `<table><thead><tr><th>Row Labels</th><th class="num">Sale_Q</th><th class="num">Sale_V</th></tr></thead><tbody>${bodyHtml}<tr class="grand"><td>Grand Total</td><td class="num">${fmtNum(totQ)}</td><td class="num">${fmtINR(totV)}</td></tr></tbody></table>`;
+      lastSummary = { title, kpiQ: fmtNum(totQ), kpiV: fmtINR(totV), kpiT: fmtINR(totT), kpiA: totT ? ((totV/totT)*100).toFixed(1)+'%' : '0%', rows: snapRows };
+
+      wrap.querySelectorAll('[data-node]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = decodeURIComponent(el.dataset.node);
+          openNodes.has(k) ? openNodes.delete(k) : openNodes.add(k);
+          render();
+        });
+      });
+      renderSegmentMatrix(norm, dt);
+      if (prevDate !== dt) loadNote();
+    }
+
+    function renderSegmentMatrix(norm, dt) {
+      const wrap = document.getElementById('segMatrixWrap');
+      const titleEl = document.getElementById('segMatrixTitle');
+      if (!wrap || !titleEl) return;
+      const metric = (document.getElementById('segMatrixMetric') || {}).value || 'V';
+      const segOrder = ['Apps', 'FMCG', 'GM'];
+
+      const fmtCell = (v, q) => {
+        if (metric === 'Q') return fmtNum(q);
+        if (metric === 'BOTH') return `${fmtINR(v)} (${fmtNum(q)})`;
+        return fmtINR(v);
+      };
+
+      const dates = [...new Set(norm.map(r => r.Date).filter(Boolean))].sort();
+      const targetDates = dt !== 'ALL' ? dates.filter(d => d === dt) : dates;
+      titleEl.textContent = dt !== 'ALL'
+        ? `Date × Segment Sale · ${dt}`
+        : 'Date × Segment Sale (Full Month)';
+
+      if (!targetDates.length) {
+        wrap.innerHTML = '<div class="status" style="padding:8px;">No date data.</div>';
+        return;
+      }
+
+      const byDate = {};
+      const segTot = { Apps: { v: 0, q: 0 }, FMCG: { v: 0, q: 0 }, GM: { v: 0, q: 0 } };
+      let grandV = 0, grandQ = 0;
+
+      targetDates.forEach(d => {
+        byDate[d] = { Apps: { v: 0, q: 0 }, FMCG: { v: 0, q: 0 }, GM: { v: 0, q: 0 }, totV: 0, totQ: 0 };
+      });
+
+      norm.forEach(r => {
+        if (!byDate[r.Date]) return;
+        byDate[r.Date].totV += r.Sale_V;
+        byDate[r.Date].totQ += r.Sale_Q;
+        grandV += r.Sale_V;
+        grandQ += r.Sale_Q;
+        if (byDate[r.Date][r.Segment]) {
+          byDate[r.Date][r.Segment].v += r.Sale_V;
+          byDate[r.Date][r.Segment].q += r.Sale_Q;
+          segTot[r.Segment].v += r.Sale_V;
+          segTot[r.Segment].q += r.Sale_Q;
+        }
+      });
+
+      let html = '<table class="seg-matrix-table"><thead><tr><th>Date</th><th class="num">Apps</th><th class="num">FMCG</th><th class="num">GM</th><th class="num">Total</th></tr></thead><tbody>';
+      targetDates.forEach(d => {
+        const row = byDate[d];
+        html += `<tr><td><b>${d}</b></td>` +
+          segOrder.map(s => `<td class="num">${fmtCell(row[s].v, row[s].q)}</td>`).join('') +
+          `<td class="num"><b>${fmtCell(row.totV, row.totQ)}</b></td></tr>`;
+      });
+      html += '<tr class="seg-tot"><td>Total</td>' +
+        segOrder.map(s => `<td class="num">${fmtCell(segTot[s].v, segTot[s].q)}</td>`).join('') +
+        `<td class="num">${fmtCell(grandV, grandQ)}</td></tr></tbody></table>`;
+      wrap.innerHTML = html;
+      lastSummary = {
+        title: titleEl.textContent,
+        kpiQ: fmtNum(grandQ),
+        kpiV: fmtINR(grandV),
+        kpiT: '₹0',
+        kpiA: '0%',
+        rows: targetDates.map(d => ({
+          name: d,
+          q: fmtNum(byDate[d].totQ),
+          v: fmtINR(byDate[d].totV)
+        }))
+      };
+    }
+
+    function renderSegmentDivision(norm, dt) {
+      const wrap = document.getElementById('segMatrixWrap');
+      const titleEl = document.getElementById('segMatrixTitle');
+      if (!wrap || !titleEl) return;
+      const metric = (document.getElementById('segMatrixMetric') || {}).value || 'V';
+      const segOrder = ['Apps', 'FMCG', 'GM'];
+      const segDisplay = { Apps: 'APP', FMCG: 'FM', GM: 'GM' };
+      const colLabel = dt !== 'ALL' ? dt : 'Overall';
+
+      const fmtCell = (v, q) => {
+        if (metric === 'Q') return fmtNum(q);
+        if (metric === 'BOTH') return `${fmtINR(v)} (${fmtNum(q)})`;
+        return fmtINR(v);
+      };
+
+      titleEl.textContent = dt !== 'ALL'
+        ? `Segment & Division Wise · ${dt}`
+        : 'Segment & Division Wise · Overall';
+
+      const scoped = norm.filter(r => dt === 'ALL' || r.Date === dt);
+      const tree = {};
+      segOrder.forEach(s => { tree[s] = { v: 0, q: 0, divs: new Map() }; });
+      let grandV = 0, grandQ = 0;
+
+      scoped.forEach(r => {
+        const s = segOrder.includes(r.Segment) ? r.Segment : 'GM';
+        const d = String(r.Division || 'NA').trim() || 'NA';
+        tree[s].v += r.Sale_V;
+        tree[s].q += r.Sale_Q;
+        grandV += r.Sale_V;
+        grandQ += r.Sale_Q;
+        if (!tree[s].divs.has(d)) tree[s].divs.set(d, { v: 0, q: 0 });
+        const dm = tree[s].divs.get(d);
+        dm.v += r.Sale_V;
+        dm.q += r.Sale_Q;
+      });
+
+      let html = `<table class="seg-div-table"><thead><tr><th>${colLabel}</th><th class="num">Sale</th></tr></thead><tbody>`;
+      const snapRows = [];
+
+      segOrder.forEach(s => {
+        const g = tree[s];
+        html += `<tr class="seg-grp"><td>${segDisplay[s] || s}</td><td class="num">${fmtCell(g.v, g.q)}</td></tr>`;
+        snapRows.push({ name: segDisplay[s] || s, q: fmtNum(g.q), v: fmtCell(g.v, g.q) });
+        const divList = [...g.divs.entries()].sort((a, b) => b[1].v - a[1].v);
+        divList.forEach(([divName, dv]) => {
+          html += `<tr class="div-row"><td>${divName}</td><td class="num">${fmtCell(dv.v, dv.q)}</td></tr>`;
+          snapRows.push({ name: '  ' + divName, q: fmtNum(dv.q), v: fmtCell(dv.v, dv.q) });
+        });
+      });
+
+      html += `<tr class="grand-row"><td>Grand Total</td><td class="num">${fmtCell(grandV, grandQ)}</td></tr></tbody></table>`;
+      wrap.innerHTML = html;
+
+      lastSummary = {
+        title: titleEl.textContent,
+        kpiQ: fmtNum(grandQ),
+        kpiV: fmtCell(grandV, grandQ),
+        kpiT: '₹0',
+        kpiA: '0%',
+        rows: snapRows
+      };
+    }
+
+    function renderSegView() {
+      const norm = rows.map(r => ({
+        Date: cleanDate(r.Date),
+        Segment: normSeg(r.Segment),
+        Division: String(r.Division || 'NA').trim(),
+        Sale_Q: toNum(r.Sale_Q),
+        Sale_V: toNum(r.Sale_V)
+      }));
+      fillSelect('segViewDate', norm.map(r => r.Date), 'All Dates (Overall)');
+      const dt = document.getElementById('segViewDate').value;
+      document.getElementById('segModeOverallBtn')?.classList.toggle('active', segSubMode === 'OVERALL');
+      document.getElementById('segModeDivBtn')?.classList.toggle('active', segSubMode === 'DIV');
+      if (segSubMode === 'DIV') {
+        renderSegmentDivision(norm, dt);
+      } else {
+        renderSegmentMatrix(norm, dt);
+      }
+    }
+
+    function buildSnapshotFromTable(title, tableEl, subtitleText) {
+      if (!tableEl) return null;
+      const rowsEls = [...tableEl.querySelectorAll('tr')];
+      if (!rowsEls.length) return null;
+      const matrix = rowsEls.map(tr => [...tr.children].map(td => ({
+        text: (td.innerText || td.textContent || '').trim(),
+        isHeader: td.tagName === 'TH',
+        isTotal: tr.classList.contains('grand') || tr.classList.contains('seg-tot'),
+        isPeak: tr.classList.contains('peak'),
+        align: td.classList.contains('num') ? 'right' : 'left'
+      })));
+      const cols = Math.max(...matrix.map(r => r.length));
+      const padX = 24, cellPad = 14, rowH = 34, headerH = 88, footH = 44;
+      const fontBody = '14px system-ui,-apple-system,sans-serif';
+      const fontBold = 'bold 14px system-ui,-apple-system,sans-serif';
+
+      const measureC = document.createElement('canvas').getContext('2d');
+      const colWidths = new Array(cols).fill(110);
+      matrix.forEach(r => {
+        r.forEach((cell, ci) => {
+          measureC.font = (cell.isHeader || cell.isTotal) ? fontBold : fontBody;
+          const w = measureC.measureText(cell.text).width + cellPad * 2;
+          if (w > colWidths[ci]) colWidths[ci] = Math.min(w, 420);
+        });
+      });
+
+      const tableW = colWidths.reduce((a, b) => a + b, 0);
+      const canvasW = Math.max(760, tableW + padX * 2);
+      const scaleCol = tableW > (canvasW - padX * 2) ? (canvasW - padX * 2) / tableW : 1;
+      const effWidths = colWidths.map(w => w * scaleCol);
+
+      const totalRowsH = matrix.length * rowH;
+      const canvasH = headerH + 16 + totalRowsH + footH;
+
+      const c = document.createElement('canvas');
+      c.width = Math.round(canvasW);
+      c.height = Math.round(canvasH);
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#eef2f7';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Header banner
+      ctx.fillStyle = '#0b5a9a';
+      ctx.fillRect(0, 0, c.width, headerH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px system-ui,-apple-system,sans-serif';
+      ctx.fillText(title, padX, 38);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '13px system-ui,-apple-system,sans-serif';
+      ctx.fillText(subtitleText || `HJ04 · RANCHI-2-HARMU RD · Rows: ${Math.max(0, matrix.length - 1)}`, padX, 66);
+
+      let y = headerH + 16;
+      matrix.forEach((r, ri) => {
+        let x = padX;
+        r.forEach((cell, ci) => {
+          const w = effWidths[ci];
+          if (cell.isHeader) {
+            ctx.fillStyle = ri === 0 ? '#0b5a9a' : '#1e3a5f';
+          } else if (cell.isTotal) {
+            ctx.fillStyle = '#dbe6f3';
+          } else if (cell.isPeak) {
+            ctx.fillStyle = '#dcfce7';
+          } else {
+            ctx.fillStyle = ri % 2 === 0 ? '#ffffff' : '#f5f8fc';
+          }
+          ctx.fillRect(x, y, w, rowH);
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, y, w, rowH);
+
+          ctx.fillStyle = cell.isHeader ? '#ffffff' : (cell.isPeak ? '#137333' : '#132238');
+          ctx.font = (cell.isHeader || cell.isTotal || cell.isPeak) ? fontBold : fontBody;
+          ctx.textBaseline = 'middle';
+          const maxTextW = Math.max(20, w - cellPad);
+          let txt = cell.text;
+          while (txt.length > 1 && ctx.measureText(txt).width > maxTextW) {
+            txt = txt.slice(0, -1);
+          }
+          if (cell.align === 'right') {
+            ctx.textAlign = 'right';
+            ctx.fillText(txt, x + w - 10, y + rowH / 2);
+          } else {
+            ctx.textAlign = 'left';
+            ctx.fillText(txt, x + 10, y + rowH / 2);
+          }
+          x += w;
+        });
+        y += rowH;
+      });
+
+      ctx.fillStyle = '#5a6b82';
+      ctx.font = '12px system-ui,-apple-system,sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Full snapshot · ${new Date().toLocaleString('en-IN')}`, padX, c.height - 16);
+      return c;
+    }
+
+    function buildSnapshotCanvas(title, rowsList, totQ, totV) {
+      const segVisible = !document.getElementById('segView').classList.contains('hidden');
+      const hourlyVisible = !document.getElementById('hourlyView').classList.contains('hidden');
+      if (segVisible) {
+        const t = document.querySelector('#segMatrixWrap table');
+        const st = document.getElementById('segMatrixTitle')?.textContent || title;
+        const c = buildSnapshotFromTable(st, t, `Total Qty: ${totQ} · Total Value: ${totV}`);
+        if (c) return c;
+      }
+      if (hourlyVisible) {
+        const t = document.querySelector('#hourlyWrap table');
+        const c = buildSnapshotFromTable('Hourly Sale Snapshot', t, 'HJ04 · RANCHI-2-HARMU RD');
+        if (c) return c;
+      }
+      const saleTable = document.querySelector('#tableWrap table');
+      if (saleTable) {
+        const c = buildSnapshotFromTable(title, saleTable, `Grand Total Qty: ${totQ} · Sale: ${totV}`);
+        if (c) return c;
+      }
+      const c = document.createElement('canvas');
+      c.width = 860; c.height = 170 + rowsList.length * 38;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#0b5a9a'; ctx.fillRect(0, 0, c.width, 82);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px system-ui,sans-serif'; ctx.fillText(title, 24, 50);
+      rowsList.forEach((r, i) => {
+        const y = 104 + i * 36;
+        ctx.fillStyle = '#132238'; ctx.font = '14px system-ui,sans-serif';
+        ctx.fillText(`${r.name}  —  Qty: ${r.q}  |  Val: ${r.v}`, 24, y);
+      });
+      return c;
+    }
+
+    async function shareSnapshot() {
+      const canvas = buildSnapshotCanvas(lastSummary.title, lastSummary.rows, lastSummary.kpiQ, lastSummary.kpiV);
+      canvas.toBlob(async blob => {
+        const txt = `${lastSummary.title}
+Grand Total Qty: ${lastSummary.kpiQ} | Sale: ${lastSummary.kpiV}`;
+        if (!blob) { window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank'); return; }
+        const file = new File([blob], 'hj04_snapshot_full.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: lastSummary.title, text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'hj04_snapshot_full.png'; a.click(); URL.revokeObjectURL(url);
+      }, 'image/png');
+    }
+
+    function renderHourly() {
+      const norm = hourlyRows.map(r => ({ ...r, Segment: normSeg(r.Segment) }));
+      fillSelect('hDate', norm.map(r => r.Date), 'All Dates');
+      const dt = document.getElementById('hDate').value, seg = document.getElementById('hSeg').value;
+      const map = new Map();
+      norm.filter(r => (dt === 'ALL' || r.Date === dt) && (seg === 'ALL' || r.Segment === seg)).forEach(r => {
+        const k = `${r.Date}|${r.Hour}`;
+        if (!map.has(k)) map.set(k, { Date: r.Date, Hour: r.Hour, Apps: 0, GM: 0, FMCG: 0, Total: 0 });
+        const it = map.get(k); if (SEGS.includes(r.Segment)) it[r.Segment] += r.Sale_V; it.Total += r.Sale_V;
+      });
+      const list = [...map.values()].sort((a, b) => `${a.Date} ${a.Hour}`.localeCompare(`${b.Date} ${b.Hour}`));
+      const maxV = Math.max(0, ...list.map(x => x.Total));
+      if (!list.length) { document.getElementById('hourlyWrap').innerHTML = '<div class="status" style="padding:12px;">No hourly data uploaded yet.</div>'; return; }
+      let h = '<table><thead><tr><th>Date</th><th>Hour</th><th class="num">Apps</th><th class="num">GM</th><th class="num">FMCG</th><th class="num">Total</th></tr></thead><tbody>';
+      list.forEach(x => { const peak = x.Total === maxV && maxV > 0; h += `<tr class="${peak?'peak':''}"><td>${x.Date}</td><td>${x.Hour}${peak?' ★':''}</td><td class="num">${fmtINR(x.Apps)}</td><td class="num">${fmtINR(x.GM)}</td><td class="num">${fmtINR(x.FMCG)}</td><td class="num">${fmtINR(x.Total)}</td></tr>`; });
+      document.getElementById('hourlyWrap').innerHTML = h + '</tbody></table>';
+    }
+
+    document.getElementById('mcColMap').addEventListener('change', async e => {
+      manualMcTypeCol = e.target.value;
+      if (rawSampleRows.length) {
+        rows = parseSaleRows(rawSampleRows, manualMcTypeCol);
+        openNodes.clear();
+        await saveUploadedRows((uploadedFileMeta && uploadedFileMeta.fileName) || 'File', (uploadedFileMeta && uploadedFileMeta.sheetName) || 'Sheet1', rows, hourlyRows);
+        render();
+      }
+    });
+    document.getElementById('inspectColsBtn').addEventListener('click', () => {
+      const diag = document.getElementById('diagText');
+      if (!rawHeaders.length) { diag.textContent = 'Demo mode me raw headers nahi hain. Excel/CSV upload karein.'; return; }
+      const sample = rawSampleRows[0] || {};
+      const preview = rawHeaders.slice(0, 12).map(h => `${h}=${JSON.stringify(sample[h])}`).join(' | ');
+      diag.textContent = 'Headers: ' + preview;
+    });
+
+    document.getElementById('autoDetectMcBtn').addEventListener('click', async () => {
+      const diag = document.getElementById('diagText');
+      if (!rawSampleRows.length) { diag.textContent = 'Pehle Excel/CSV upload karein.'; return; }
+      const detected = detectBestMcTypeCol(rawSampleRows);
+      if (detected === 'AUTO') { diag.textContent = 'S/C/R/PW/W/# wala column auto-detect nahi ho paya. Dropdown se manually chunen.'; return; }
+      manualMcTypeCol = detected;
+      refreshColMapper();
+      rows = parseSaleRows(rawSampleRows, manualMcTypeCol);
+      openNodes.clear();
+      await saveUploadedRows((uploadedFileMeta && uploadedFileMeta.fileName) || 'File', (uploadedFileMeta && uploadedFileMeta.sheetName) || 'Sheet1', rows, hourlyRows);
+      diag.textContent = `Auto-detected MC Type column: ${detected}`;
+      render();
+    });
+
+    function showView(viewName) {
+      const isHome = viewName === 'home';
+      const hv = document.getElementById('homeView');
+      const sv = document.getElementById('saleView');
+      const ov = document.getElementById('hourlyView');
+      const segV = document.getElementById('segView');
+      hv.classList.toggle('hidden', !isHome);
+      sv.classList.toggle('hidden', viewName !== 'sale');
+      ov.classList.toggle('hidden', viewName !== 'hourly');
+      segV.classList.toggle('hidden', viewName !== 'seg');
+      hv.style.display = isHome ? 'block' : 'none';
+      sv.style.display = viewName === 'sale' ? 'block' : 'none';
+      ov.style.display = viewName === 'hourly' ? 'block' : 'none';
+      segV.style.display = viewName === 'seg' ? 'block' : 'none';
+      document.querySelector('.preset-row').classList.toggle('hidden', isHome);
+      document.querySelector('.upload-row').classList.toggle('hidden', isHome);
+      document.getElementById('saleStatus').classList.toggle('hidden', isHome);
+      document.getElementById('homeBtn').classList.toggle('active', isHome);
+      if (isHome) render();
+      if (viewName === 'hourly') renderHourly();
+      if (viewName === 'seg') renderSegView();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    document.getElementById('homeBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('topHomeBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('saleHomeBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('backSaleBtn').addEventListener('click', () => showView('sale'));
+    document.getElementById('openLyBtn').addEventListener('click', () => showView('sale'));
+    document.getElementById('openHourlyHomeBtn').addEventListener('click', () => showView('hourly'));
+    document.getElementById('hourlyHomeBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('hourlyCsvUpBtn').addEventListener('click', () => document.getElementById('hourlyCsvFile').click());
+    document.getElementById('hourlyCsvFile').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = async ev => {
+        const { raw, sheetName } = readBestSheet(ev.target.result);
+        hourlyRows = raw.map(r => ({
+          Date: cleanDate(pick(r, ['Calendar Day', 'Date', 'Txn_Date', 'Sale_Date'])),
+          Hour: cleanHour(pick(r, ['Hour', 'Hr', 'Slot', 'Time'])),
+          Segment: normSeg(pick(r, ['Segment', 'Seg', 'Dept', 'Category'])),
+          Sale_V: toNum(pick(r, ['SALE VALUE', 'VALUE', 'Sale_V', 'Amount', 'Sales']))
+        })).filter(r => r.Date && r.Hour);
+        await saveUploadedRows((uploadedFileMeta && uploadedFileMeta.fileName) || f.name, (uploadedFileMeta && uploadedFileMeta.sheetName) || sheetName, rows, hourlyRows);
+        setBanner(`Hourly loaded: ${f.name} · ${hourlyRows.length} rows`);
+        render(); renderHourly();
+      };
+      fr.readAsArrayBuffer(f); e.target.value = '';
+    });
+
+    document.getElementById('segMatrixMetric').addEventListener('change', () => renderSegView());
+    document.getElementById('openSegHomeBtn').addEventListener('click', () => showView('seg'));
+    document.getElementById('segHomeBtn').addEventListener('click', () => showView('home'));
+    document.getElementById('segToSaleBtn').addEventListener('click', () => showView('sale'));
+    document.getElementById('segModeOverallBtn').addEventListener('click', () => { segSubMode = 'OVERALL'; renderSegView(); });
+    document.getElementById('segModeDivBtn').addEventListener('click', () => { segSubMode = 'DIV'; renderSegView(); });
+    document.getElementById('segViewDate').addEventListener('change', () => renderSegView());
+    document.getElementById('segWaBtn').addEventListener('click', () => { renderSegView(); shareSnapshot(); });
+
+    initSlots();
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (btn.dataset.preset === 'DIV_MC_MRP') slotChain = ['Division', 'MC', 'MRP', 'NONE', 'NONE'];
+      if (btn.dataset.preset === 'STORE_DIV_MC_MRP') slotChain = ['Store', 'Division', 'MC', 'MRP', 'NONE'];
+      if (btn.dataset.preset === 'DATE_STORE') slotChain = ['Date', 'Store', 'NONE', 'NONE', 'NONE'];
+      openNodes.clear(); render(); showView('sale');
+    }));
+    document.querySelectorAll('.seg-card').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg-card').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); segMode = btn.dataset.seg; openNodes.clear(); render(); loadNote();
+    }));
+    document.getElementById('pickSaleBtn').addEventListener('click', () => document.getElementById('saleFile').click());
+    document.getElementById('pickHourlyBtn').addEventListener('click', () => document.getElementById('hourlyFile').click());
+    document.getElementById('saleFile').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = async ev => {
+        const { raw, sheetName } = readBestSheet(ev.target.result);
+        rawHeaders = raw.length ? Object.keys(raw[0]) : [];
+        rawSampleRows = raw;
+        manualMcTypeCol = 'AUTO';
+        let parsed = parseSaleRows(raw, manualMcTypeCol);
+        if (!parsed.length) { setBanner(`0 rows parsed from ${f.name}`, true); return; }
+        const allNA = parsed.every(x => x.MC_Type === 'NA');
+        if (allNA) {
+          const detected = detectBestMcTypeCol(raw);
+          if (detected !== 'AUTO') {
+            manualMcTypeCol = detected;
+            parsed = parseSaleRows(raw, manualMcTypeCol);
+          }
+        }
+        refreshColMapper();
+        rows = parsed; openNodes.clear(); uploadedFileMeta = { fileName: f.name, sheetName };
+        await saveUploadedRows(f.name, sheetName, rows, hourlyRows);
+        const naCount = rows.filter(x => x.MC_Type === 'NA').length;
+        const colInfo = manualMcTypeCol !== 'AUTO' ? ` · MC Type col: ${manualMcTypeCol}` : '';
+        const diagNote = naCount === rows.length ? ' · ⚠️ Sabhi rows me MC_Type=NA (Show Headers dabayen)' : '';
+        setBanner(`Loaded ${f.name} · ${sheetName} · ${rows.length} rows${colInfo}${diagNote}`); render(); loadNote();
+      };
+      fr.readAsArrayBuffer(f); e.target.value = '';
+    });
+    document.getElementById('hourlyFile').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = async ev => {
+        const { raw, sheetName } = readBestSheet(ev.target.result);
+        hourlyRows = raw.map(r => ({
+          Date: cleanDate(pick(r, ['Calendar Day', 'Date'])), Hour: cleanHour(pick(r, ['Hour', 'Hr', 'Slot'])),
+          Segment: normSeg(pick(r, ['Segment', 'Seg'])), Sale_V: toNum(pick(r, ['SALE VALUE', 'VALUE', 'Sale_V', 'Amount']))
+        })).filter(r => r.Date && r.Hour);
+        await saveUploadedRows((uploadedFileMeta && uploadedFileMeta.fileName) || f.name, (uploadedFileMeta && uploadedFileMeta.sheetName) || sheetName, rows, hourlyRows);
+        renderHourly();
+      };
+      fr.readAsArrayBuffer(f); e.target.value = '';
+    });
+    document.getElementById('resetDemoBtn').addEventListener('click', async () => { await clearSavedRows(); uploadedFileMeta = null; hourlyRows = []; rows = DEMO_ROWS.slice(); openNodes.clear(); setBanner('Demo data restored'); render(); loadNote(); });
+    document.getElementById('collapseBtn').addEventListener('click', () => { openNodes.clear(); render(); });
+    document.getElementById('snapWaBtn').addEventListener('click', shareSnapshot);
+    document.getElementById('hourlyWaBtn').addEventListener('click', shareSnapshot);
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+    document.getElementById('noteText').addEventListener('input', () => localStorage.setItem(noteKey(), document.getElementById('noteText').value));
+    ['fDate', 'fDiv', 'fMC', 'fMCType', 'fMRP'].forEach(id => document.getElementById(id).addEventListener('change', () => { render(); if (id === 'fDate') loadNote(); }));
+    document.getElementById('fSearch').addEventListener('input', render);
+    document.getElementById('csvBtn').addEventListener('click', () => {
+      const lines = ['Date,Store,Segment,Division,MC,MC_Type,Article,MRP,Sale_Q,Sale_V,Target'];
+      rows.forEach(r => lines.push([r.Date,r.Store,r.Segment,r.Division,r.MC,r.MC_Type,r.Article,r.MRP,r.Sale_Q,r.Sale_V,r.Target].join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'hj04_sale_export.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('toggleHourlyBtn').addEventListener('click', () => showView('hourly'));
+    document.getElementById('backSaleBtn').addEventListener('click', () => showView('sale'));
+    ['hDate', 'hSeg'].forEach(id => document.getElementById(id).addEventListener('change', renderHourly));
+
+    (async () => {
+      const saved = await loadSavedRows();
+      if (saved && Array.isArray(saved.rows) && saved.rows.length) {
+        rows = saved.rows.map(r => {
+          const seg = normSeg(r.Segment);
+          return { ...r, Segment: seg, MC_Type: normMCType(r.MC_Type || r.mc_type || '', seg) };
+        });
+        hourlyRows = Array.isArray(saved.hourlyRows) ? saved.hourlyRows : [];
+        rawHeaders = Array.isArray(saved.rawHeaders) ? saved.rawHeaders : [];
+        rawSampleRows = Array.isArray(saved.rawRows) ? saved.rawRows : [];
+        manualMcTypeCol = saved.manualMcTypeCol || 'AUTO';
+        if (rawSampleRows.length && rows.every(r => r.MC_Type === 'NA')) {
+          const det = detectBestMcTypeCol(rawSampleRows);
+          if (det !== 'AUTO') { manualMcTypeCol = det; rows = parseSaleRows(rawSampleRows, det); }
+        }
+        refreshColMapper();
+        uploadedFileMeta = { fileName: saved.fileName || 'Uploaded File', sheetName: saved.sheetName || 'Sheet1' };
+        setBanner(`Restored ${uploadedFileMeta.fileName} · ${rows.length} rows`);
+      }
+      render(); loadNote(); showView('home');
+    })();
+  </script>
+</body>
+</html>
